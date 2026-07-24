@@ -1,0 +1,11 @@
+<?php
+
+use App\Modules\Accounting\Infrastructure\Providers\AccountingServiceProvider;
+use App\Modules\Identity\Infrastructure\Providers\IdentityServiceProvider;
+use App\Providers\AppServiceProvider;
+
+return [
+    AppServiceProvider::class,
+    IdentityServiceProvider::class,
+    AccountingServiceProvider::class,
+];
