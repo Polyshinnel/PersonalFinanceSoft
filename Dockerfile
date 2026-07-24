@@ -5,6 +5,8 @@ ARG LOCAL_GID=1000
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_HOME=/tmp/composer \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
     PATH="/var/www/html/vendor/bin:${PATH}"
 
 RUN apt-get update \

@@ -230,10 +230,50 @@ docker compose exec app php artisan make:request StoreTransactionRequest
 Пересоздание базы с выполнением seeders:
 
 ```bash
-docker compose exec app php artisan migrate:fresh --seed
+docker compose exec app php artisan migrate:fresh --seed --force
 ```
 
 `migrate:fresh` удаляет все таблицы и предназначен только для локальной разработки.
+Вне тестовой базы защита требует явного флага `--force`, подтверждающего это действие.
+
+## База данных
+
+Структура базы создаётся миграциями:
+
+```bash
+docker compose exec app php artisan migrate
+```
+
+| Таблица | Назначение и поля |
+| --- | --- |
+| `users` | Пользователи: `id`, `name`, уникальный `email`, `email_verified_at`, хеш `password`, `remember_token`, `created_at`, `updated_at`. |
+| `password_reset_tokens` | Токены сброса пароля: `email` (первичный ключ), `token`, `created_at`. |
+| `sessions` | Сессии: `id`, необязательный `user_id`, IP-адрес, user agent, payload и время последней активности. Индексы: `user_id`, `last_activity`. |
+| `cache` | Значения файлового кэша: `key`, `value`, `expiration`. |
+| `cache_locks` | Блокировки кэша: `key`, `owner`, `expiration`. |
+| `jobs` | Задания очереди: `id`, `queue`, `payload`, число попыток и временные метки выполнения. |
+| `job_batches` | Пакеты заданий очереди. |
+| `failed_jobs` | Неуспешные задания: `id`, уникальный `uuid`, соединение, очередь, payload, ошибка и `failed_at`. |
+| `expense_categories` | Категории расходов: `id`, `name`, уникальное нормализованное имя `normalized_name`, временные метки. |
+| `operations` | Финансовые операции: `id`, `operation_date`, `type`, `amount`, `description`, необязательный `expense_category_id`, `note`, временные метки. |
+
+Связи и ограничения:
+
+- `operations.expense_category_id` ссылается на `expense_categories.id`; удаление категории, у которой есть операции, запрещено.
+- Для `operations` индексированы `operation_date` и пара `expense_category_id` + `operation_date`.
+- В MySQL операция может иметь только тип `income` или `expense`, сумма должна быть больше нуля, а для расхода обязательна категория.
+
+## Создание пользователя
+
+После выполнения миграций создайте пользователя интерактивной командой:
+
+```bash
+docker compose exec app php artisan finance:user:create
+```
+
+Команда запросит имя, email и пароль, покажет введённые данные и потребует
+подтверждение. Пароль отображается в терминале до подтверждения, поэтому не
+запускайте её в общем или записываемом терминале.
 
 Запустить обработчик очереди вручную:
 

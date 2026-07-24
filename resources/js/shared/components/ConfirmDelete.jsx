@@ -1,0 +1,2 @@
+import { Button, Group, Modal, Text } from '@mantine/core';
+export function ConfirmDelete({ opened, onClose, onConfirm, loading, children }) { return <Modal opened={opened} onClose={onClose} title="Подтвердите удаление" centered><Text>{children}</Text><Group justify="flex-end" mt="lg"><Button variant="default" onClick={onClose} disabled={loading}>Отмена</Button><Button color="red" onClick={onConfirm} loading={loading}>Удалить</Button></Group></Modal>; }

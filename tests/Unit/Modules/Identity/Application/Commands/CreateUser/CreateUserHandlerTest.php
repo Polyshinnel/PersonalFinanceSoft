@@ -77,7 +77,7 @@ final class InMemoryUserRepository implements UserRepository
 
     public function __construct(private readonly bool $exists = false) {}
 
-    public function existsByEmail(Email $email): bool
+    public function existsByEmail(Email $email, ?int $exceptId = null): bool
     {
         $this->checkedEmail = $email;
 
@@ -90,6 +90,18 @@ final class InMemoryUserRepository implements UserRepository
 
         return new User(1, $user->name, $user->email, $user->passwordHash);
     }
+
+    public function find(int $id): ?User
+    {
+        return null;
+    }
+
+    public function update(User $user): User
+    {
+        return $user;
+    }
+
+    public function delete(int $id): void {}
 
     public function list(): array
     {
